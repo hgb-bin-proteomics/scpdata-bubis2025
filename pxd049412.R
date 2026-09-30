@@ -20,7 +20,15 @@ get_raw_file_name <- function(col_name) {
   glue("{file_stem}.raw")
 }
 
-get_quant_data_table <- function(data, pattern = "\\.Quantity") {
+get_quant_data_table <- function(
+  data,
+  pattern = "\\.Quantity",
+  rownames_col = NULL
+) {
+  if (!is_tibble(data)) {
+    stop("Parameter 'data' needs to be a tibble!", .call = FALSE)
+  }
+
   quant_cols <- colnames(data)[grep(pattern, colnames(data))]
   raw_file_names <- c()
   for (quant_col in quant_cols) {
@@ -28,7 +36,24 @@ get_quant_data_table <- function(data, pattern = "\\.Quantity") {
   }
 
   quant_data <- as.matrix(data[, quant_cols])
-  base::rownames(quant_data) <- data$EG.PrecursorId
+  print("here")
+  if (is.null(rownames_col)) {
+    base::rownames(quant_data) <- 1:nrow(quant_data)
+  } else {
+    print("here2")
+    if (nrow(unique(data[, rownames_col])) != nrow(data[, rownames_col])) {
+      stop("Rownames column contains non-unique entries", .call = False)
+    }
+    base::rownames(quant_data) <- data[, rownames_col]
+    print("here3")
+  }
+  if (length(unique(raw_file_names)) != length(raw_file_names)) {
+    stop(
+      "Found non-unique RAW file/sample name. Can't create valid column data!",
+      .call = FALSE
+    )
+  }
+  print("here4")
   base::colnames(quant_data) <- raw_file_names
   quant_data
 }
@@ -65,6 +90,9 @@ get_meta_data_from_name <- function(col_name) {
 }
 
 get_col_data_table <- function(data, pattern = "\\.Quantity") {
+  if (!is.tibble(data)) {
+    stop("Parameter 'data' needs to be a tibble!", .call = FALSE)
+  }
   quant_cols <- colnames(data)[grep(pattern, colnames(data))]
 
   raw_file_names <- c()
@@ -124,7 +152,7 @@ get_col_data_table <- function(data, pattern = "\\.Quantity") {
     )
   }
 
-  df <- data.frame(
+  tb <- tibble(
     raw_file_name = raw_file_names,
     acquisition_date = acquisition_dates,
     mass_spectrometer = mass_spectrometers,
@@ -137,23 +165,47 @@ get_col_data_table <- function(data, pattern = "\\.Quantity") {
     gradient_length = gradient_lengths,
     well_position = well_positions
   )
-  base::rownames(df) <- df$raw_file_name
-  df
+  if (nrow(unique(tb[, raw_file_name])) != nrow(tb[, raw_file_name])) {
+    stop(
+      "Found non-unique RAW file/sample name. Can't create valid column data!",
+      .call = FALSE
+    )
+  }
+  base::rownames(tb) <- tb[, raw_file_name]
+  tb
+}
+
+get_row_data_table <- function(data, row_data_cols, rownames_col = NULL) {
+  if (!is.tibble(data)) {
+    stop("Parameter 'data' needs to be a tibble!", .call = FALSE)
+  }
+  tb <- data[, row_data_cols]
+  if (is.null(rownames_col)) {
+    base::rownames(tb) <- 1:nrow(data)
+  } else {
+    if (nrow(unique(data[, rownames_col])) != nrow(data[, rownames_col])) {
+      stop("Rownames column contains non-unique entries", .call = False)
+    }
+    base::rownames(tb) <- data[, rownames_col]
+  }
+  tb
 }
 
 # read files
 data <- list()
+data_problems <- tibble()
 xz_files <- list.files("data/PXD049412/", pattern = "*.xz", full.names = TRUE)
 for (xz_file in xz_files) {
   curr_index <- length(data) + 1
   data[[curr_index]] <- readr::read_tsv(xz_file, na = NAN_CHARACTERS)
+  data_problems <- rbind(data_problems, problems(data[[curr_index]]))
   if (nrow(problems(data[[curr_index]])) > 0) {
     show(problems(data[[curr_index]]))
   }
 }
 
 # debug - if we don't use "Filtered" as an NA value, this will create problems
-problems(data[[9]])
+data_problems
 
 d1 <- data[[1]]
 colnames(d1)
@@ -168,5 +220,19 @@ colnames(d1)
 # [{id}] {RAW}.EG.MeanApexRT
 # [{id}] {RAW}.EG.ApexRT
 
-quant_data <- get_quant_data_table(d1)
-col_data <- get_col_data_table(d1)
+d1_quant_data <- get_quant_data_table(
+  d1,
+  pattern = "\\.Quantity",
+  rownames_col = "EG.PrecursorId"
+)
+d1_col_data <- get_col_data_table(d1, pattern = "\\.Quantity")
+d1_row_data <- get_row_data_table(
+  d1,
+  row_data_cols = c(
+    "PG.ProteinGroups",
+    "PEP.IsProteinGroupSpecific",
+    "PEP.IsGeneSpecific",
+    "EG.PrecursorId"
+  ),
+  rownames_col = "EG.PrecursorId"
+)
