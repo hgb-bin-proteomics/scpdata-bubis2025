@@ -9,12 +9,12 @@ NAN_CHARACTERS <- c("", "NA", "NAN", "NULL", "None", "Unknown", "Filtered")
 get_raw_file_name <- function(col_name) {
   id_file_str <- stringr::str_split_1(col_name, "[:space:]")
   if (length(id_file_str) != 2) {
-    stop("Failed to parse column ID and column name!", .call = FALSE)
+    stop("Failed to parse column ID and column name!", call. = FALSE)
   }
   file_str <- id_file_str[2]
   file_stem_extension <- stringr::str_split_1(file_str, ".raw")
   if (length(file_stem_extension) != 2) {
-    stop("Failed to parse file name and extension!", .call = FALSE)
+    stop("Failed to parse file name and extension!", call. = FALSE)
   }
   file_stem <- file_stem_extension[1]
   glue("{file_stem}.raw")
@@ -26,7 +26,7 @@ get_quant_data_table <- function(
   rownames_col = NULL
 ) {
   if (!is_tibble(data)) {
-    stop("Parameter 'data' needs to be a tibble!", .call = FALSE)
+    stop("Parameter 'data' needs to be a tibble!", call. = FALSE)
   }
 
   quant_cols <- colnames(data)[grep(pattern, colnames(data))]
@@ -34,18 +34,14 @@ get_quant_data_table <- function(
   for (quant_col in quant_cols) {
     raw_file_names <- append(raw_file_names, get_raw_file_name(quant_col))
   }
-
   quant_data <- as.matrix(data[, quant_cols])
-  print("here")
   if (is.null(rownames_col)) {
     base::rownames(quant_data) <- 1:nrow(quant_data)
   } else {
-    print("here2")
     if (nrow(unique(data[, rownames_col])) != nrow(data[, rownames_col])) {
-      stop("Rownames column contains non-unique entries", .call = False)
+      stop("Rownames column contains non-unique entries", call. = FALSE)
     }
-    base::rownames(quant_data) <- data[, rownames_col]
-    print("here3")
+    base::rownames(quant_data) <- dplyr::pull(data, rownames_col)
   }
   if (length(unique(raw_file_names)) != length(raw_file_names)) {
     stop(
@@ -53,7 +49,6 @@ get_quant_data_table <- function(
       .call = FALSE
     )
   }
-  print("here4")
   base::colnames(quant_data) <- raw_file_names
   quant_data
 }
@@ -62,17 +57,17 @@ get_quant_data_table <- function(
 get_meta_data_from_name <- function(col_name) {
   id_file_str <- stringr::str_split_1(col_name, "[:space:]")
   if (length(id_file_str) != 2) {
-    stop("Failed to parse column ID and column name!", .call = FALSE)
+    stop("Failed to parse column ID and column name!", call. = FALSE)
   }
   file_str <- id_file_str[2]
   file_stem_extension <- stringr::str_split_1(file_str, ".raw")
   if (length(file_stem_extension) != 2) {
-    stop("Failed to parse file name and extension!", .call = FALSE)
+    stop("Failed to parse file name and extension!", call. = FALSE)
   }
   file_stem <- file_stem_extension[1]
   meta_data <- stringr::str_split_1(file_stem, "_")
   if (length(meta_data) != 10) {
-    stop("Failed to parse meta data from file name!", .call = FALSE)
+    stop("Failed to parse meta data from file name!", call. = FALSE)
   }
   annotated_meta_data <- list(
     raw_file_name = glue("{file_stem}.raw"),
@@ -90,8 +85,8 @@ get_meta_data_from_name <- function(col_name) {
 }
 
 get_col_data_table <- function(data, pattern = "\\.Quantity") {
-  if (!is.tibble(data)) {
-    stop("Parameter 'data' needs to be a tibble!", .call = FALSE)
+  if (!is_tibble(data)) {
+    stop("Parameter 'data' needs to be a tibble!", call. = FALSE)
   }
   quant_cols <- colnames(data)[grep(pattern, colnames(data))]
 
@@ -152,7 +147,7 @@ get_col_data_table <- function(data, pattern = "\\.Quantity") {
     )
   }
 
-  tb <- tibble(
+  df <- data.frame(
     raw_file_name = raw_file_names,
     acquisition_date = acquisition_dates,
     mass_spectrometer = mass_spectrometers,
@@ -165,44 +160,53 @@ get_col_data_table <- function(data, pattern = "\\.Quantity") {
     gradient_length = gradient_lengths,
     well_position = well_positions
   )
-  if (nrow(unique(tb[, raw_file_name])) != nrow(tb[, raw_file_name])) {
+  if (length(unique(df[, raw_file_name])) != length(df[, raw_file_name])) {
     stop(
       "Found non-unique RAW file/sample name. Can't create valid column data!",
       .call = FALSE
     )
   }
-  base::rownames(tb) <- tb[, raw_file_name]
-  tb
+  base::rownames(df) <- df[, raw_file_name]
+  df
 }
 
 get_row_data_table <- function(data, row_data_cols, rownames_col = NULL) {
-  if (!is.tibble(data)) {
-    stop("Parameter 'data' needs to be a tibble!", .call = FALSE)
+  if (!is_tibble(data)) {
+    stop("Parameter 'data' needs to be a tibble!", call. = FALSE)
   }
-  tb <- data[, row_data_cols]
+  df <- base::as.data.frame(data[, row_data_cols])
   if (is.null(rownames_col)) {
-    base::rownames(tb) <- 1:nrow(data)
+    base::rownames(df) <- 1:nrow(data)
   } else {
     if (nrow(unique(data[, rownames_col])) != nrow(data[, rownames_col])) {
-      stop("Rownames column contains non-unique entries", .call = False)
+      stop("Rownames column contains non-unique entries", call. = FALSE)
     }
-    base::rownames(tb) <- data[, rownames_col]
+    base::rownames(df) <- dplyr::pull(data, rownames_col)
   }
-  tb
+  df
 }
 
 # read files
-data <- list()
-data_problems <- tibble()
-xz_files <- list.files("data/PXD049412/", pattern = "*.xz", full.names = TRUE)
-for (xz_file in xz_files) {
-  curr_index <- length(data) + 1
-  data[[curr_index]] <- readr::read_tsv(xz_file, na = NAN_CHARACTERS)
-  data_problems <- rbind(data_problems, problems(data[[curr_index]]))
-  if (nrow(problems(data[[curr_index]])) > 0) {
-    show(problems(data[[curr_index]]))
+read_data_from_dir <- function(dir_path, show_problems = TRUE) {
+  data <- list()
+  data_problems <- tibble()
+  xz_files <- list.files(dir_path, pattern = "*.xz", full.names = TRUE)
+  for (xz_file in xz_files) {
+    curr_index <- length(data) + 1
+    data[[curr_index]] <- readr::read_tsv(xz_file, na = NAN_CHARACTERS)
+    data_problems <- rbind(data_problems, problems(data[[curr_index]]))
+    if (show_problems && nrow(problems(data[[curr_index]])) > 0) {
+      show(problems(data[[curr_index]]))
+    }
   }
+  list(data = data, data_problems = data_problems)
 }
+
+data_and_problems <- read_data_from_dir(
+  "data/PXD049412/",
+  show_problems = FALSE
+)
+
 
 # debug - if we don't use "Filtered" as an NA value, this will create problems
 data_problems
