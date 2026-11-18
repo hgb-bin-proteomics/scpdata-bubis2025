@@ -114,7 +114,10 @@ get_col_data_table <- function(data, pattern = "\\.Quantity") {
 
   for (colname in quant_cols) {
     meta_data <- get_meta_data_from_name(colname)
-    raw_file_names <- c(raw_file_names, meta_data$raw_file_name)
+    raw_file_names <- append(
+      raw_file_names,
+      meta_data$raw_file_name
+    )
     acquisition_dates <- append(
       acquisition_dates,
       meta_data$acquisition_date
