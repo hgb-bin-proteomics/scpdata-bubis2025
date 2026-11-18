@@ -301,3 +301,7 @@ read_data_from_dir <- function(dir_path, show_problems = TRUE) {
   }
   list(data = data, data_problems = data_problems)
 }
+
+read_data_single <- function(file_path) {
+  readr::read_tsv(file_path, na = NAN_CHARACTERS)
+}
