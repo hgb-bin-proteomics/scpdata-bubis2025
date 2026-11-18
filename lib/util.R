@@ -1,5 +1,9 @@
 #!/usr/bin/env Rscript
 
+library(tidyverse)
+library(glue)
+library(scp)
+
 # ---------- constants ----------
 
 NAN_CHARACTERS <- c("", "NA", "NAN", "NULL", "None", "Unknown", "Filtered")
@@ -14,7 +18,7 @@ NAN_CHARACTERS <- c("", "NA", "NAN", "NULL", "None", "Unknown", "Filtered")
 #' source("lib/util.R")
 #' col_name <- "[1] 20240614_Astral_Neo6_TH026_AU25_DI_run69p2_A549_50SPD_A21.raw.PEP.Quantity"
 #' (raw_file_name <- get_raw_file_name(col_name))
-#' # 20240614_Astral_Neo6_TH026_AU25_DI_run69p2_A549_50SPD_A21.raw
+#' # [1] 20240614_Astral_Neo6_TH026_AU25_DI_run69p2_A549_50SPD_A21.raw
 get_raw_file_name <- function(col_name) {
   id_file_str <- stringr::str_split_1(col_name, "[:space:]")
   if (length(id_file_str) != 2) {
@@ -31,6 +35,17 @@ get_raw_file_name <- function(col_name) {
   as.character(glue("{file_stem}.raw"))
 }
 
+#' Extracts the quantification data from a Spectronaut result table
+#'
+#' @param data The Spectronaut result table (type: tibble).
+#' @param pattern The regex pattern used to find the quantification columns
+#'   (type: string).
+#' @param rownames_col The column that should be used as rownames of the
+#'   quantification matrix (type: string).
+#'   Defaults to `NULL` (a numeric index is used).
+#' @returns The Spectronaut quantification data (type: matrix).
+#' @examples
+#' source("lib/util.R")
 get_quant_data_table <- function(
   data,
   pattern = "\\.Quantity",
@@ -45,7 +60,9 @@ get_quant_data_table <- function(
   for (quant_col in quant_cols) {
     raw_file_names <- append(raw_file_names, get_raw_file_name(quant_col))
   }
+
   quant_data <- as.matrix(data[, quant_cols])
+
   if (is.null(rownames_col)) {
     base::rownames(quant_data) <- seq_len(nrow(quant_data))
   } else {
@@ -54,6 +71,7 @@ get_quant_data_table <- function(
     }
     base::rownames(quant_data) <- dplyr::pull(data, rownames_col)
   }
+
   if (length(unique(raw_file_names)) != length(raw_file_names)) {
     stop(
       "Found non-unique RAW file/sample name. Can't create valid column data!",
@@ -61,24 +79,59 @@ get_quant_data_table <- function(
     )
   }
   base::colnames(quant_data) <- raw_file_names
+
   quant_data
 }
 
+#' Extracts meta data from a column/RAW file name based on the naming convention
+#' of the Proteomics Tech Hub/Institute of Molecular Pathology.
+#'
+#' @param col_name The column/RAW file name (type: string).
+#' @returns The meta data (type: list).
+#' @examples
+#' source("lib/util.R")
+#' col_name <- "[1] 20240614_Astral_Neo6_TH026_AU25_DI_run69p2_A549_50SPD_A21.raw.PEP.Quantity"
+#' (meta_data <- get_meta_data_from_name(col_name))
+#' # $raw_file_name
+#' # [1] "20240614_Astral_Neo6_TH026_AU25_DI_run69p2_A549_50SPD_A21.raw"
+#' # $acquisition_date
+#' # [1] "2024-06-14"
+#' # $mass_spectrometer
+#' # [1] "Astral"
+#' # $lc_id
+#' # [1] "Neo6"
+#' # $column_id
+#' # [1] "TH026"
+#' # $column_type_length
+#' # [1] "AU25"
+#' # $technique
+#' # [1] "DI"
+#' # $experiment_id
+#' # [1] "run69p2"
+#' # $cell_type
+#' # [1] "A549"
+#' # $gradient_length
+#' # [1] "50SPD"
+#' # $well_position
+#' # [1] "A21"
 get_meta_data_from_name <- function(col_name) {
   id_file_str <- stringr::str_split_1(col_name, "[:space:]")
   if (length(id_file_str) != 2) {
     stop("Failed to parse column ID and column name!", call. = FALSE)
   }
+
   file_str <- id_file_str[2]
   file_stem_extension <- stringr::str_split_1(file_str, ".raw")
   if (length(file_stem_extension) != 2) {
     stop("Failed to parse file name and extension!", call. = FALSE)
   }
+
   file_stem <- file_stem_extension[1]
   meta_data <- stringr::str_split_1(file_stem, "_")
   if (length(meta_data) != 10) {
     stop("Failed to parse meta data from file name!", call. = FALSE)
   }
+
   annotated_meta_data <- list(
     raw_file_name = as.character(glue("{file_stem}.raw")),
     acquisition_date = lubridate::ymd(meta_data[1]),
@@ -94,6 +147,15 @@ get_meta_data_from_name <- function(col_name) {
   )
 }
 
+#' Extracts the column data from a Spectronaut result table
+#'
+#' @param data The Spectronaut result table (type: tibble).
+#' @param pattern The regex pattern used to find the quantification columns
+#'   (type: string).
+#'   Used to extract meta data and build the column data.
+#' @returns The Spectronaut column data (type: data.frame).
+#' @examples
+#' source("lib/util.R")
 get_col_data_table <- function(data, pattern = "\\.Quantity") {
   if (!is_tibble(data)) {
     stop("Parameter 'data' needs to be a tibble!", call. = FALSE)
@@ -173,6 +235,7 @@ get_col_data_table <- function(data, pattern = "\\.Quantity") {
     gradient_length = gradient_lengths,
     well_position = well_positions
   )
+
   if (length(unique(df[, raw_file_name])) != length(df[, raw_file_name])) {
     stop(
       "Found non-unique RAW file/sample name. Can't create valid column data!",
@@ -180,14 +243,28 @@ get_col_data_table <- function(data, pattern = "\\.Quantity") {
     )
   }
   base::rownames(df) <- df[, raw_file_name]
+
   df
 }
 
+#' Extracts the row data from a Spectronaut result table
+#'
+#' @param data The Spectronaut result table (type: tibble).
+#' @param row_data_cols Which columns should be selected as row data from the
+#'   Spectronaut result table (type: vector of strings).
+#' @param rownames_col The column that should be used as rownames of the
+#'   row data `data.frame` (type: string).
+#'   Defaults to `NULL` (a numeric index is used).
+#' @returns The Spectronaut row data (type: data.frame).
+#' @examples
+#' source("lib/util.R")
 get_row_data_table <- function(data, row_data_cols, rownames_col = NULL) {
   if (!is_tibble(data)) {
     stop("Parameter 'data' needs to be a tibble!", call. = FALSE)
   }
+
   df <- base::as.data.frame(data[, row_data_cols])
+
   if (is.null(rownames_col)) {
     base::rownames(df) <- seq_len(nrow(data))
   } else {
@@ -196,9 +273,20 @@ get_row_data_table <- function(data, row_data_cols, rownames_col = NULL) {
     }
     base::rownames(df) <- dplyr::pull(data, rownames_col)
   }
+
   df
 }
 
+#' Reads Spectronaut result files from a directory
+#'
+#' @param dir_path Path to the directory to read from (type: string).
+#' @param show_problems Show problems while reading files (type: boolean).
+#'   Defaults to `TRUE`.
+#' @returns List containing `data` (list of tibbles) and `data_problems`
+#'   (tibble) containing a summary of problems that occured during reading (if
+#'   any) (type: list).
+#' @examples
+#' source("lib/util.R")
 read_data_from_dir <- function(dir_path, show_problems = TRUE) {
   data <- list()
   data_problems <- tibble()
