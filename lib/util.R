@@ -28,7 +28,7 @@ get_raw_file_name <- function(col_name) {
   }
 
   file_stem <- file_stem_extension[1]
-  glue("{file_stem}.raw")
+  as.character(glue("{file_stem}.raw"))
 }
 
 get_quant_data_table <- function(
@@ -80,7 +80,7 @@ get_meta_data_from_name <- function(col_name) {
     stop("Failed to parse meta data from file name!", call. = FALSE)
   }
   annotated_meta_data <- list(
-    raw_file_name = glue("{file_stem}.raw"),
+    raw_file_name = as.character(glue("{file_stem}.raw")),
     acquisition_date = lubridate::ymd(meta_data[1]),
     mass_spectrometer = meta_data[2],
     lc_id = meta_data[3],
