@@ -277,6 +277,158 @@ get_col_data_table <- function(data, pattern = "\\.Quantity") {
   df
 }
 
+#' Extracts meta data from a column/RAW file name based on the naming convention
+#' of the Proteomics Tech Hub/Institute of Molecular Pathology.
+#' Specific to the hPSC TE experiments.
+#'
+#' @param col_name The column/RAW file name (type: string).
+#' @returns The meta data (type: list).
+#' @examples
+#' source("lib/util.R")
+#' col_name <- "[1] 20231123_DIA_240k_20Th_40ms_FAIMSCV-48_gas3p8_SC_hPSC_D2.raw.PEP.Quantity"
+#' (meta_data <- get_meta_data_from_name_hPSC_TE(col_name))
+#' # $raw_file_name
+#' # [1] "20231123_DIA_240k_20Th_40ms_FAIMSCV-48_gas3p8_SC_hPSC_D2.raw"
+#' # $acquisition_date
+#' # [1] "2023-11-23"
+#' # $acquisition_method
+#' # [1] "DIA"
+#' # $resolution
+#' # [1] "240k"
+#' # $isolation_window
+#' # [1] "20TH"
+#' # $injection_time
+#' # [1] "40ms"
+#' # $faims_cv
+#' # [1] "FAIMSCV-48"
+#' # $cell_type
+#' # [1] "hPSC"
+#' # $well_position
+#' # [1] "D2"
+get_meta_data_from_name_hPSC_TE <- function(col_name) {
+  id_file_str <- stringr::str_split_1(col_name, "[:space:]")
+  if (length(id_file_str) != 2) {
+    stop("Failed to parse column ID and column name!", call. = FALSE)
+  }
+
+  file_str <- id_file_str[2]
+  file_stem_extension <- stringr::str_split_1(file_str, ".raw")
+  if (length(file_stem_extension) != 2) {
+    stop("Failed to parse file name and extension!", call. = FALSE)
+  }
+
+  file_stem <- file_stem_extension[1]
+  meta_data <- stringr::str_split_1(file_stem, "_")
+  if (length(meta_data) != 10) {
+    stop("Failed to parse meta data from file name!", call. = FALSE)
+  }
+
+  annotated_meta_data <- list(
+    raw_file_name = as.character(glue("{file_stem}.raw")),
+    acquisition_date = lubridate::ymd(meta_data[1]),
+    acquisition_method = meta_data[2],
+    resolution = meta_data[3],
+    isolation_window = meta_data[4],
+    injection_time = meta_data[5],
+    faims_cv = meta_data[6],
+    cell_type = meta_data[9],
+    well_position = meta_data[10]
+  )
+}
+
+#' Extracts the column data from a Spectronaut result table
+#' Specific to the hPSC TE experiments.
+#'
+#' @param data The Spectronaut result table (type: tibble).
+#' @param pattern The regex pattern used to find the quantification columns
+#'   (type: string).
+#'   Used to extract meta data and build the column data.
+#' @returns The Spectronaut column data (type: data.frame).
+#' @examples
+#' source("lib/util.R")
+#' data <- read_data_single("data/PXD064564/JB_hPSC_TE_SC_240k_20Th_40ms_50SPD_noMBR_Report_Protein_JB_Pivot.tsv.xz")
+#' col_data <- get_col_data_table_hPSC_TE(data)
+#' dim(col_data)
+#' # [1] 33  9
+get_col_data_table_hPSC_TE <- function(data, pattern = "\\.Quantity") {
+  if (!is_tibble(data)) {
+    stop("Parameter 'data' needs to be a tibble!", call. = FALSE)
+  }
+  quant_cols <- get_quant_cols(data, pattern)
+
+  raw_file_names <- c()
+  acquisition_dates <- c()
+  acquisition_methods <- c()
+  resolutions <- c()
+  isolation_windows <- c()
+  injection_times <- c()
+  faims_cvs <- c()
+  cell_types <- c()
+  well_positions <- c()
+
+  for (colname in quant_cols) {
+    meta_data <- get_meta_data_from_name_hPSC_TE(colname)
+    raw_file_names <- append(
+      raw_file_names,
+      meta_data$raw_file_name
+    )
+    acquisition_dates <- append(
+      acquisition_dates,
+      meta_data$acquisition_date
+    )
+    acquisition_methods <- append(
+      acquisition_methods,
+      meta_data$acquisition_method
+    )
+    resolutions <- append(
+      resolutions,
+      meta_data$resolution
+    )
+    isolation_windows <- append(
+      isolation_windows,
+      meta_data$isolation_window
+    )
+    injection_times <- append(
+      injection_times,
+      meta_data$injection_time
+    )
+    faims_cvs <- append(
+      faims_cvs,
+      meta_data$faims_cv
+    )
+    cell_types <- append(
+      cell_types,
+      meta_data$cell_type
+    )
+    well_positions <- append(
+      well_positions,
+      meta_data$well_position
+    )
+  }
+
+  df <- data.frame(
+    raw_file_name = raw_file_names,
+    acquisition_date = acquisition_dates,
+    acquisition_method = acquisition_methods,
+    resolution = resolutions,
+    isolation_window = isolation_windows,
+    injection_time = injection_times,
+    faims_cv = faims_cvs,
+    cell_type = cell_types,
+    well_position = well_positions
+  )
+
+  if (length(unique(df[, "raw_file_name"])) != length(df[, "raw_file_name"])) {
+    stop(
+      "Found non-unique RAW file/sample name. Can't create valid column data!",
+      call. = FALSE
+    )
+  }
+  base::rownames(df) <- df[, "raw_file_name"]
+
+  df
+}
+
 #' Extracts the row data from a Spectronaut result table
 #'
 #' @param data The Spectronaut result table (type: tibble).
