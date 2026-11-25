@@ -440,6 +440,23 @@ get_col_data_table_hPSC_TE <- function(data, pattern = "\\.Quantity") {
 #' @returns The Spectronaut row data (type: data.frame).
 #' @examples
 #' source("lib/util.R")
+#' data <- read_data_single("data/PXD064564/JB_hPSC_TE_SC_240k_20Th_40ms_50SPD_noMBR_Report_Protein_JB_Pivot.tsv.xz")
+#' row_data <- get_row_data_table(
+#'   data,
+#'   c(
+#'     "PG.ProteinGroups",
+#'     "PG.Genes",
+#'     "PG.CV",
+#'     "PG.AvgLog2Quantity",
+#'     "PG.Pvalue",
+#'     "PG.Qvalue",
+#'     "PG.PEP",
+#'     "PG.Cscore"
+#'   ),
+#'   rownames_col = "PG.ProteinGroups"
+#' )
+#' dim(row_data)
+#' # [1] 3456    8
 get_row_data_table <- function(data, row_data_cols, rownames_col = NULL) {
   if (!is_tibble(data)) {
     stop("Parameter 'data' needs to be a tibble!", call. = FALSE)
