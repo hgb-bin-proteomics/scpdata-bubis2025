@@ -81,7 +81,7 @@ get_quant_data_table <- function(
     stop("Parameter 'data' needs to be a tibble!", call. = FALSE)
   }
 
-  quant_cols <- colnames(data)[grep(pattern, colnames(data))]
+  quant_cols <- get_quant_cols(data, pattern)
   raw_file_names <- c()
   for (quant_col in quant_cols) {
     raw_file_names <- append(raw_file_names, get_raw_file_name(quant_col))
@@ -186,7 +186,7 @@ get_col_data_table <- function(data, pattern = "\\.Quantity") {
   if (!is_tibble(data)) {
     stop("Parameter 'data' needs to be a tibble!", call. = FALSE)
   }
-  quant_cols <- colnames(data)[grep(pattern, colnames(data))]
+  quant_cols <- get_quant_cols(data, pattern)
 
   raw_file_names <- c()
   acquisition_dates <- c()
