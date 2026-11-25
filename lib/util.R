@@ -182,6 +182,10 @@ get_meta_data_from_name <- function(col_name) {
 #' @returns The Spectronaut column data (type: data.frame).
 #' @examples
 #' source("lib/util.R")
+#' data <- read_data_single("data/PXD049412/20240701_100039_MM_run62p2_revision_50SPD_25cmIO_all_MEpergroup_Proteins.tsv.xz")
+#' col_data <- get_col_data_table(data)
+#' dim(col_data)
+#' # [1] 50 11
 get_col_data_table <- function(data, pattern = "\\.Quantity") {
   if (!is_tibble(data)) {
     stop("Parameter 'data' needs to be a tibble!", call. = FALSE)
