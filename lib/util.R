@@ -35,6 +35,28 @@ get_raw_file_name <- function(col_name) {
   as.character(glue("{file_stem}.raw"))
 }
 
+#' Extracts the quantification column names from a Spectronaut result table
+#'
+#' @param data The Spectronaut result table (type: tibble).
+#' @param pattern The regex pattern used to find the quantification columns
+#'   (type: string).
+#' @returns The Spectronaut quantification column names (type: character vector).
+#' @examples
+#' source("lib/util.R")
+#' data <- read_data_single("data/PXD064564/JB_hPSC_TE_blanks_240k_20Th_40ms_50SPD_MBR_Report_Protein_JB_Pivot.tsv.xz")
+#' (quant_cols <- get_quant_cols(data))
+#' # [1] "[1] 20231123_DIA_240k_20Th_40ms_FAIMSCV-48_gas3p8_blank_F10.raw.PG.Quantity"
+#' # [2] "[2] 20231123_DIA_240k_20Th_40ms_FAIMSCV-48_gas3p8_blank_G10.raw.PG.Quantity"
+#' # [3] "[3] 20231123_DIA_240k_20Th_40ms_FAIMSCV-48_gas3p8_blank_H10.raw.PG.Quantity"
+#' # [4] "[4] 20231123_DIA_240k_20Th_40ms_FAIMSCV-48_gas3p8_blank_I10.raw.PG.Quantity"
+get_quant_cols <- function(data, pattern = "\\.Quantity") {
+  if (!is_tibble(data)) {
+    stop("Parameter 'data' needs to be a tibble!", call. = FALSE)
+  }
+
+  colnames(data)[grep(pattern, colnames(data))]
+}
+
 #' Extracts the quantification data from a Spectronaut result table
 #'
 #' @param data The Spectronaut result table (type: tibble).
