@@ -516,3 +516,26 @@ read_data_from_dir <- function(dir_path, show_problems = TRUE) {
 read_data_single <- function(file_path) {
   readr::read_tsv(file_path, na = NAN_CHARACTERS)
 }
+
+#' Parses the stripped peptide sequence from the precursor id
+#'
+#' @param precursor_seq The precursor sequence/id (type: string).
+#' @returns The stripped peptide sequence (type: string).
+#' @examples
+#' source("lib/util.R")
+#' precursor <- "_SHM[Oxidation (M)]SGSPGPGGSNTAPSTPVIGGSDKPGM[Oxidation (M)]EEK_.4"
+#' peptide <- "SHMSGSPGPGGSNTAPSTPVIGGSDKPGMEEK"
+#' peptide_seq(precursor)
+#' # [1] "SHMSGSPGPGGSNTAPSTPVIGGSDKPGMEEK"
+#' peptide_seq(precursor) == peptide
+#' # [1] TRUE
+#' precursor <- "_[Acetyl (Protein N-term)]AGQHLPVPR_.2"
+#' peptide <- "AGQHLPVPR"
+#' peptide_seq(precursor) == peptide
+#' # [1] TRUE
+peptide_seq <- function(precursor_seq) {
+  peptide <- gsub("\\[.*?\\]", "", precursor_seq, perl = TRUE)
+  peptide <- sub("\\.[0-9]+$", "", peptide)
+  peptide <- gsub("^_+|_+$", "", peptide)
+  peptide
+}
