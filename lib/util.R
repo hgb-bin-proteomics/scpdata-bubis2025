@@ -504,6 +504,15 @@ read_data_from_dir <- function(dir_path, show_problems = TRUE) {
   list(data = data, data_problems = data_problems)
 }
 
+#' Reads a single Spectronaut result file
+#'
+#' @param file_path Path to the Spectronaut result file (type: string).
+#' @returns The Spectronaut result as a tibble (type: tibble).
+#' @examples
+#' source("lib/util.R")
+#' data <- read_data_single("data/PXD064564/JB_hPSC_TE_SC_240k_20Th_40ms_50SPD_noMBR_Report_Protein_JB_Pivot.tsv.xz")
+#' dim(data)
+#' # [1] 3456  173
 read_data_single <- function(file_path) {
   readr::read_tsv(file_path, na = NAN_CHARACTERS)
 }
