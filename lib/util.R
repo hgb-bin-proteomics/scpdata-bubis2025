@@ -486,6 +486,9 @@ get_row_data_table <- function(data, row_data_cols, rownames_col = NULL) {
 #'   any) (type: list).
 #' @examples
 #' source("lib/util.R")
+#' data_and_problems <- read_data_from_dir("data/PXD049412/", show_problems = FALSE)
+#' length(data_and_problems$data)
+#' # [1] 14
 read_data_from_dir <- function(dir_path, show_problems = TRUE) {
   data <- list()
   data_problems <- tibble()
