@@ -89,3 +89,51 @@ dim(assay(bubis2025_qfeatures_peptides, 1))
 colData(bubis2025_qfeatures_peptides)
 rowData(bubis2025_qfeatures_peptides)
 
+# proteins
+
+proteins_table <- df8
+proteins_quant_cols <- get_quant_cols(proteins_table)
+proteins_quant_data <- get_quant_data_table(
+  proteins_table,
+  rownames_col = "PG.ProteinGroups"
+)
+proteins_col_data <- get_col_data_table_hPSC_TE(proteins_table) |>
+  mutate(quantCols = raw_file_name)
+proteins_row_data <- get_row_data_table(
+  proteins_table,
+  c(
+    "PG.ProteinGroups",
+    "PG.Genes",
+    "PG.CV",
+    "PG.AvgLog2Quantity",
+    "PG.Pvalue",
+    "PG.Qvalue",
+    "PG.PEP",
+    "PG.Cscore"
+  ),
+  rownames_col = "PG.ProteinGroups"
+)
+
+bubis2025_sce_proteins <- SingleCellExperiment::SingleCellExperiment(
+  assays = list(proteins = proteins_quant_data),
+  colData = proteins_col_data,
+  rowData = proteins_row_data
+)
+
+bubis2025_qfeatures_proteins <- scp::readSCP(
+  assayData = proteins_table,
+  quantCols = proteins_quant_cols,
+  colData = proteins_col_data
+)
+
+# check proteins
+
+assay(bubis2025_sce_proteins, 1)
+dim(assay(bubis2025_sce_proteins, 1))
+colData(bubis2025_sce_proteins)
+rowData(bubis2025_sce_proteins)
+
+assay(bubis2025_qfeatures_proteins, 1)
+dim(assay(bubis2025_qfeatures_proteins, 1))
+colData(bubis2025_qfeatures_proteins)
+rowData(bubis2025_qfeatures_proteins)
