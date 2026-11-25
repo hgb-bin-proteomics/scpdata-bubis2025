@@ -266,13 +266,13 @@ get_col_data_table <- function(data, pattern = "\\.Quantity") {
     well_position = well_positions
   )
 
-  if (length(unique(df[, raw_file_name])) != length(df[, raw_file_name])) {
+  if (length(unique(df[, "raw_file_name"])) != length(df[, "raw_file_name"])) {
     stop(
       "Found non-unique RAW file/sample name. Can't create valid column data!",
       call. = FALSE
     )
   }
-  base::rownames(df) <- df[, raw_file_name]
+  base::rownames(df) <- df[, "raw_file_name"]
 
   df
 }
