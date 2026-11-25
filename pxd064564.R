@@ -41,3 +41,51 @@ colnames(df7)
 
 df8 <- read_data_single(base_path + f8)
 colnames(df8)
+
+# peptides
+
+peptides_table <- df7 |>
+  dplyr::mutate(PEP.PeptideSequence = peptide_seq(EG.PrecursorId)) |>
+  dplyr::distinct(PEP.PeptideSequence, .keep_all = TRUE)
+peptides_quant_cols <- get_quant_cols(peptides_table)
+peptides_quant_data <- get_quant_data_table(
+  peptides_table,
+  rownames_col = "PEP.PeptideSequence"
+)
+peptides_col_data <- get_col_data_table_hPSC_TE(peptides_table) |>
+  mutate(quantCols = raw_file_name)
+peptides_row_data <- get_row_data_table(
+  peptides_table,
+  c(
+    "PEP.IsProteinGroupSpecific",
+    "PEP.IsGeneSpecific",
+    "EG.PrecursorId",
+    "PEP.PeptideSequence"
+  ),
+  rownames_col = "PEP.PeptideSequence"
+)
+
+bubis2025_sce_peptides <- SingleCellExperiment::SingleCellExperiment(
+  assays = list(peptides = peptides_quant_data),
+  colData = peptides_col_data,
+  rowData = peptides_row_data
+)
+
+bubis2025_qfeatures_peptides <- scp::readSCP(
+  assayData = peptides_table,
+  quantCols = peptides_quant_cols,
+  colData = peptides_col_data
+)
+
+# check peptides
+
+assay(bubis2025_sce_peptides, 1)
+dim(assay(bubis2025_sce_peptides, 1))
+colData(bubis2025_sce_peptides)
+rowData(bubis2025_sce_peptides)
+
+assay(bubis2025_qfeatures_peptides, 1)
+dim(assay(bubis2025_qfeatures_peptides, 1))
+colData(bubis2025_qfeatures_peptides)
+rowData(bubis2025_qfeatures_peptides)
+
