@@ -68,6 +68,10 @@ get_quant_cols <- function(data, pattern = "\\.Quantity") {
 #' @returns The Spectronaut quantification data (type: matrix).
 #' @examples
 #' source("lib/util.R")
+#' data <- read_data_single("data/PXD064564/JB_hPSC_TE_SC_240k_20Th_40ms_50SPD_noMBR_Report_Protein_JB_Pivot.tsv.xz")
+#' quant_data <- get_quant_data_table(data, rownames_col = "PG.ProteinGroups")
+#' dim(quant_data)
+#' # [1] 3456   33
 get_quant_data_table <- function(
   data,
   pattern = "\\.Quantity",
