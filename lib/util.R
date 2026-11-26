@@ -253,6 +253,7 @@ get_col_data_table <- function(data, pattern = "\\.Quantity") {
   }
 
   df <- data.frame(
+    quantCols = quant_cols,
     raw_file_name = raw_file_names,
     acquisition_date = acquisition_dates,
     mass_spectrometer = mass_spectrometers,
@@ -407,6 +408,7 @@ get_col_data_table_hPSC_TE <- function(data, pattern = "\\.Quantity") {
   }
 
   df <- data.frame(
+    quantCols = quant_cols,
     raw_file_name = raw_file_names,
     acquisition_date = acquisition_dates,
     acquisition_method = acquisition_methods,
