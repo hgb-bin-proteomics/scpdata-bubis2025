@@ -56,7 +56,7 @@ peptides_quant_data <- get_quant_data_table(
   rownames_col = "PEP.PeptideSequence"
 )
 peptides_col_data <- get_col_data_table_hPSC_TE(peptides_table) |>
-  mutate(quantCols = raw_file_name)
+  add_log_median_intensity(peptides_quant_data, col_data = _)
 peptides_row_data <- get_row_data_table(
   peptides_table,
   c(
@@ -68,29 +68,30 @@ peptides_row_data <- get_row_data_table(
   rownames_col = "PEP.PeptideSequence"
 )
 
-bubis2025_sce_peptides <- SingleCellExperiment::SingleCellExperiment(
-  assays = list(peptides = peptides_quant_data),
-  colData = peptides_col_data,
-  rowData = peptides_row_data
-)
-
-bubis2025_qfeatures_peptides <- scp::readSCP(
+bubis2025_peptides <- scp::readSCP(
   assayData = peptides_table,
   quantCols = peptides_quant_cols,
-  colData = peptides_col_data
+  colData = peptides_col_data,
+  name = "peptides",
+  fnames = "PEP.PeptideSequence"
 )
+bubis2025_peptides <- zeroIsNA(
+  bubis2025_peptides,
+  i = names(bubis2025_peptides)
+)
+bubis2025_peptides <- logTransform(
+  bubis2025_peptides,
+  i = "peptides",
+  name = "peptides_log"
+)
+plot(bubis2025_peptides)
 
 # check peptides
 
-assay(bubis2025_sce_peptides, 1)
-dim(assay(bubis2025_sce_peptides, 1))
-colData(bubis2025_sce_peptides)
-rowData(bubis2025_sce_peptides)
-
-assay(bubis2025_qfeatures_peptides, 1)
-dim(assay(bubis2025_qfeatures_peptides, 1))
-colData(bubis2025_qfeatures_peptides)
-rowData(bubis2025_qfeatures_peptides)
+assay(bubis2025_peptides, 1)
+dim(assay(bubis2025_peptides, 1))
+colData(bubis2025_peptides)
+rowData(bubis2025_peptides)[["peptides"]]
 
 # proteins
 
