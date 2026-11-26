@@ -143,7 +143,3 @@ dim(assay(bubis2025_proteins, 1))
 colData(bubis2025_proteins)
 rowData(bubis2025_proteins)[["proteins"]]
 
-assay(bubis2025_qfeatures_proteins, 1)
-dim(assay(bubis2025_qfeatures_proteins, 1))
-colData(bubis2025_qfeatures_proteins)
-rowData(bubis2025_qfeatures_proteins)
