@@ -95,14 +95,14 @@ rowData(bubis2025_peptides)[["peptides"]]
 
 # proteins
 
-proteins_table <- df8
+proteins_table <- df8 |> dplyr::filter(!grepl("cont_", PG.ProteinGroups))
 proteins_quant_cols <- get_quant_cols(proteins_table)
 proteins_quant_data <- get_quant_data_table(
   proteins_table,
   rownames_col = "PG.ProteinGroups"
 )
 proteins_col_data <- get_col_data_table_hPSC_TE(proteins_table) |>
-  mutate(quantCols = raw_file_name)
+  add_log_median_intensity(proteins_quant_data, col_data = _)
 proteins_row_data <- get_row_data_table(
   proteins_table,
   c(
@@ -118,24 +118,30 @@ proteins_row_data <- get_row_data_table(
   rownames_col = "PG.ProteinGroups"
 )
 
-bubis2025_sce_proteins <- SingleCellExperiment::SingleCellExperiment(
-  assays = list(proteins = proteins_quant_data),
-  colData = proteins_col_data,
-  rowData = proteins_row_data
-)
-
-bubis2025_qfeatures_proteins <- scp::readSCP(
+bubis2025_proteins <- scp::readSCP(
   assayData = proteins_table,
   quantCols = proteins_quant_cols,
-  colData = proteins_col_data
+  colData = proteins_col_data,
+  name = "proteins",
+  fnames = "PG.ProteinGroups"
 )
+bubis2025_proteins <- zeroIsNA(
+  bubis2025_proteins,
+  i = names(bubis2025_proteins)
+)
+bubis2025_proteins <- logTransform(
+  bubis2025_proteins,
+  i = "proteins",
+  name = "proteins_log"
+)
+plot(bubis2025_proteins)
 
 # check proteins
 
-assay(bubis2025_sce_proteins, 1)
-dim(assay(bubis2025_sce_proteins, 1))
-colData(bubis2025_sce_proteins)
-rowData(bubis2025_sce_proteins)
+assay(bubis2025_proteins, 1)
+dim(assay(bubis2025_proteins, 1))
+colData(bubis2025_proteins)
+rowData(bubis2025_proteins)[["proteins"]]
 
 assay(bubis2025_qfeatures_proteins, 1)
 dim(assay(bubis2025_qfeatures_proteins, 1))
