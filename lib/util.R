@@ -541,3 +541,45 @@ peptide_seq <- function(precursor_seq) {
   peptide <- gsub("^_+|_+$", "", peptide)
   peptide
 }
+
+#' Adds median intensity per cell/column to the column data
+#'
+#' @param quant_data The quant data matrix (type: matrix).
+#' @param col_data The column data data frame (type: data.frame)
+#' @returns The column data with annotated median intensity (type: data.frame).
+#' @examples
+#' source("lib/util.R")
+#' data <- read_data_single("data/PXD064564/JB_hPSC_TE_SC_240k_20Th_40ms_50SPD_noMBR_Report_Protein_JB_Pivot.tsv.xz")
+#' proteins_table <- data |> dplyr::filter(!grepl("cont_", PG.ProteinGroups))
+#' proteins_quant_cols <- get_quant_cols(proteins_table)
+#' proteins_quant_data <- get_quant_data_table(
+#'   proteins_table,
+#'   rownames_col = "PG.ProteinGroups"
+#' )
+#' proteins_col_data <- get_col_data_table_hPSC_TE(proteins_table) |>
+#'   add_log_median_intensity(proteins_quant_data, col_data = _)
+#' colnames(proteins_col_data)
+#' # [1] "quantCols"          "raw_file_name"      "acquisition_date"   "acquisition_method" "resolution"
+#' # [6] "isolation_window"   "injection_time"     "faims_cv"           "cell_type"          "well_position"
+#' # [11] "median_intensity"
+add_log_median_intensity <- function(quant_data, col_data) {
+  if (!is.matrix(quant_data)) {
+    stop("Quant data needs to be a matrix!", call. = FALSE)
+  }
+  if (!is.data.frame(col_data)) {
+    stop("Column data needs to be a data frame!", call. = FALSE)
+  }
+
+  quant_zero_na <- replace(quant_data, which(quant_data == 0.0), NA)
+  quant_log <- log2(quant_zero_na)
+  col_medians <- colMedians(quant_log, na.rm = TRUE)
+  if (!all(names(col_medians) == rownames(col_data))) {
+    stop(
+      "Column names of quant data does not match row names of column data!",
+      call. = FALSE
+    )
+  }
+
+  col_data["median_intensity"] <- col_medians
+  col_data
+}
