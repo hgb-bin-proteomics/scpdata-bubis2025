@@ -143,3 +143,81 @@ dim(assay(bubis2025_proteins, 1))
 colData(bubis2025_proteins)
 rowData(bubis2025_proteins)[["proteins"]]
 
+# scplainer peptides
+
+(sce <- getWithColData(bubis2025_peptides, "peptides_log"))
+
+hist(sce$median_intensity, breaks = 10)
+
+f <- ~ 1 + median_intensity + cell_type
+sce <- scpModelWorkflow(sce, formula = f)
+scpModelFilterThreshold(sce) <- 3
+scpModelFilterPlot(sce)
+
+(vaRes <- scpVarianceAnalysis(sce))
+scpVariancePlot(vaRes)
+
+scpVariancePlot(
+  vaRes,
+  top = 10,
+  by = "percentExplainedVar",
+  effect = "cell_type",
+  decreasing = TRUE,
+  combined = FALSE
+) +
+  scpVariancePlot(
+    vaRes,
+    top = 10,
+    by = "percentExplainedVar",
+    effect = "median_intensity",
+    decreasing = TRUE,
+    combined = FALSE
+  ) +
+  plot_layout(ncol = 1, guides = "collect")
+
+(daRes <- scpDifferentialAnalysis(
+  sce,
+  contrasts = list(c(
+    "cell_type",
+    names(table(sce$cell_type))[1],
+    names(table(sce$cell_type))[2]
+  ))
+))
+
+np <- scpModelFilterNPRatio(sce)
+daRes <- scpAnnotateResults(
+  daRes,
+  data.frame(feature = names(np), np_ratio = np),
+  by = "feature"
+)
+
+scpVolcanoPlot(
+  daRes,
+  top = 10,
+  pointParams = list(aes(colour = np_ratio), size = 1.5, shape = 2)
+)
+
+(caRes <- scpComponentAnalysis(
+  sce,
+  ncomp = 20,
+  method = "APCA",
+  effect = "cell_type"
+))
+(caResCells <- caRes$bySample)
+caResCells <- scpAnnotateResults(
+  caResCells,
+  colData(sce),
+  by = "cell",
+  by2 = "quantCols"
+)
+scpComponentPlot(
+  caResCells,
+  pointParams = list(aes(colour = cell_type))
+) |>
+  wrap_plots(ncol = 1, guides = "collect")
+
+sce <- addReducedDims(sce, caResCells)
+sce <- runTSNE(sce, dimred = "APCA_cell_type")
+plotTSNE(sce, colour_by = "cell_type", point_alpha = 1.0, point_size = 3) +
+  ggtitle("t-SNE on 20 APCA components")
+
