@@ -3,6 +3,9 @@
 library(tidyverse)
 library(glue)
 library(scp)
+library(SingleCellExperiment)
+library(patchwork)
+library(scater)
 
 source("lib/util.R")
 
