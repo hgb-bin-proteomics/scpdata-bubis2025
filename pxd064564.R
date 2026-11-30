@@ -6,6 +6,7 @@ library(scp)
 library(SingleCellExperiment)
 library(patchwork)
 library(scater)
+library(ggsci)
 
 source("lib/util.R")
 
