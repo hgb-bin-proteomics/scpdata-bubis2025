@@ -4,6 +4,8 @@ library(tidyverse)
 library(glue)
 library(scp)
 
+set.seed(0)
+
 source("lib/util.R")
 
 data_and_problems <- read_data_from_dir(
@@ -11,11 +13,11 @@ data_and_problems <- read_data_from_dir(
   show_problems = FALSE
 )
 
-
 # debug - if we don't use "Filtered" as an NA value, this will create problems
 data_and_problems$data_problems
 
-# dataset 1
+# --------------------------------- dataset 1 ----------------------------------
+
 d1 <- data_and_problems$data[[1]]
 colnames(d1)
 # PG.ProteinGroups
