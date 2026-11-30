@@ -50,6 +50,7 @@ colnames(df8)
 
 # peptides
 
+## quant data
 peptides_table <- df7 |>
   dplyr::mutate(PEP.PeptideSequence = peptide_seq(EG.PrecursorId)) |>
   dplyr::distinct(PEP.PeptideSequence, .keep_all = TRUE)
@@ -58,8 +59,12 @@ peptides_quant_data <- get_quant_data_table(
   peptides_table,
   rownames_col = "PEP.PeptideSequence"
 )
+
+## col data
 peptides_col_data <- get_col_data_table_hPSC_TE(peptides_table) |>
   add_log_median_intensity(peptides_quant_data, col_data = _)
+
+## row data
 peptides_row_data <- get_row_data_table(
   peptides_table,
   c(
@@ -71,6 +76,7 @@ peptides_row_data <- get_row_data_table(
   rownames_col = "PEP.PeptideSequence"
 )
 
+## QFeatures
 bubis2025_peptides <- scp::readSCP(
   assayData = peptides_table,
   quantCols = peptides_quant_cols,
@@ -98,14 +104,19 @@ rowData(bubis2025_peptides)[["peptides"]]
 
 # proteins
 
+## quant data
 proteins_table <- df8 |> dplyr::filter(!grepl("cont_", PG.ProteinGroups))
 proteins_quant_cols <- get_quant_cols(proteins_table)
 proteins_quant_data <- get_quant_data_table(
   proteins_table,
   rownames_col = "PG.ProteinGroups"
 )
+
+## col data
 proteins_col_data <- get_col_data_table_hPSC_TE(proteins_table) |>
   add_log_median_intensity(proteins_quant_data, col_data = _)
+
+## row data
 proteins_row_data <- get_row_data_table(
   proteins_table,
   c(
@@ -121,6 +132,7 @@ proteins_row_data <- get_row_data_table(
   rownames_col = "PG.ProteinGroups"
 )
 
+## QFeatures
 bubis2025_proteins <- scp::readSCP(
   assayData = proteins_table,
   quantCols = proteins_quant_cols,
@@ -361,14 +373,19 @@ dim(fig5_data)
 
 # proteins
 
+## quant data
 # fig5_data <- fig5_data |> dplyr::filter(!grepl("cont_", PG.ProteinGroups))
 fig5_quant_cols <- get_quant_cols(fig5_data)
 fig5_quant_data <- get_quant_data_table(
   fig5_data,
   rownames_col = "PG.ProteinGroups"
 )
+
+## col data
 fig5_col_data <- get_col_data_table_hPSC_TE(fig5_data) |>
   add_log_median_intensity(fig5_quant_data, col_data = _)
+
+## row data
 fig5_row_data <- get_row_data_table(
   fig5_data,
   c(
@@ -392,6 +409,7 @@ fig5_row_data <- get_row_data_table(
   rownames_col = "PG.ProteinGroups"
 )
 
+## QFeatures
 bubis2025_fig5_data <- scp::readSCP(
   assayData = fig5_data,
   quantCols = fig5_quant_cols,
@@ -403,7 +421,6 @@ bubis2025_fig5_data <- zeroIsNA(
   bubis2025_fig5_data,
   i = names(bubis2025_fig5_data)
 )
-# log transform
 bubis2025_fig5_data <- logTransform(
   bubis2025_fig5_data,
   i = "proteins",
@@ -414,7 +431,6 @@ bubis2025_fig5_data <- logTransform(
 sce <- getWithColData(bubis2025_fig5_data, "proteins_log")
 scaled <- scale(assay(sce))
 assay(sce) <- scaled
-
 bubis2025_fig5_data <- addAssay(
   bubis2025_fig5_data,
   sce,
@@ -425,6 +441,8 @@ bubis2025_fig5_data <- addAssayLinkOneToOne(
   from = "proteins_log",
   to = "proteins_norm"
 )
+# impute as proposed by authors
+# see: https://github.com/SimpleNumber/SCP_on_AstralMS/blob/main/Figure_5.ipynb
 bubis2025_fig5_data <- QFeatures::impute(
   bubis2025_fig5_data,
   i = "proteins_norm",
