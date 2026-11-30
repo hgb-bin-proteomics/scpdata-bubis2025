@@ -12,7 +12,7 @@ set.seed(0)
 
 source("lib/util.R")
 
-# ---------- TE + hPSC ----------
+# --------------------------------- TE + hPSC ----------------------------------
 
 # files
 base_path <- as_glue("data/PXD064564/")
