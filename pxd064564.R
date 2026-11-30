@@ -105,7 +105,8 @@ rowData(bubis2025_peptides)[["peptides"]]
 # proteins
 
 ## quant data
-proteins_table <- df8 |> dplyr::filter(!grepl("cont_", PG.ProteinGroups))
+proteins_table <- df8 |>
+  dplyr::filter(!grepl("cont_", PG.ProteinGroups, fixed = TRUE))
 proteins_quant_cols <- get_quant_cols(proteins_table)
 proteins_quant_data <- get_quant_data_table(
   proteins_table,
