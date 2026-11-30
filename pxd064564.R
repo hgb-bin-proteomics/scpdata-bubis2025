@@ -222,7 +222,9 @@ scpComponentPlot(
 sce <- addReducedDims(sce, caResCells)
 sce <- runTSNE(sce, dimred = "APCA_cell_type")
 plotTSNE(sce, colour_by = "cell_type", point_alpha = 1.0, point_size = 3) +
-  ggtitle("t-SNE on 20 APCA components")
+  ggtitle("t-SNE on 20 APCA components: TE vs. hPSC") +
+  scale_color_discrete(name = "Cell Type", palette = ggsci::pal_npg()) +
+  theme_minimal(base_size = 15)
 
 # scplainer proteins
 
@@ -307,4 +309,6 @@ scpComponentPlot(
 sce <- addReducedDims(sce, caResCells)
 sce <- runTSNE(sce, dimred = "APCA_cell_type")
 plotTSNE(sce, colour_by = "cell_type", point_alpha = 1.0, point_size = 3) +
-  ggtitle("t-SNE on 20 APCA components")
+  ggtitle("t-SNE on 20 APCA components: TE vs. hPSC") +
+  scale_color_discrete(name = "Cell Type", palette = ggsci::pal_npg()) +
+  theme_minimal(base_size = 15)
