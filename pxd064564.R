@@ -65,6 +65,7 @@ peptides_col_data <- get_col_data_table_hPSC_TE(peptides_table) |>
   add_log_median_intensity(peptides_quant_data, col_data = _)
 
 ## row data
+# jarl-ignore-start unused_object: documentation
 peptides_row_data <- get_row_data_table(
   peptides_table,
   c(
@@ -75,6 +76,7 @@ peptides_row_data <- get_row_data_table(
   ),
   rownames_col = "PEP.PeptideSequence"
 )
+# jarl-ignore-end unused_object
 
 ## QFeatures
 bubis2025_peptides <- scp::readSCP(
@@ -118,6 +120,7 @@ proteins_col_data <- get_col_data_table_hPSC_TE(proteins_table) |>
   add_log_median_intensity(proteins_quant_data, col_data = _)
 
 ## row data
+# jarl-ignore-start unused_object: documentation
 proteins_row_data <- get_row_data_table(
   proteins_table,
   c(
@@ -132,6 +135,7 @@ proteins_row_data <- get_row_data_table(
   ),
   rownames_col = "PG.ProteinGroups"
 )
+# jarl-ignore-end unused_object
 
 ## QFeatures
 bubis2025_proteins <- scp::readSCP(
@@ -387,6 +391,7 @@ fig5_col_data <- get_col_data_table_hPSC_TE(fig5_data) |>
   add_log_median_intensity(fig5_quant_data, col_data = _)
 
 ## row data
+# jarl-ignore-start unused_object: documentation
 fig5_row_data <- get_row_data_table(
   fig5_data,
   c(
@@ -409,6 +414,7 @@ fig5_row_data <- get_row_data_table(
   ),
   rownames_col = "PG.ProteinGroups"
 )
+# jarl-ignore-end unused_object
 
 ## QFeatures
 bubis2025_fig5_data <- scp::readSCP(

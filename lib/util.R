@@ -171,6 +171,8 @@ get_meta_data_from_name <- function(col_name) {
     gradient_length = meta_data[9],
     well_position = meta_data[10]
   )
+
+  annotated_meta_data
 }
 
 #' Extracts the column data from a Spectronaut result table
@@ -335,6 +337,8 @@ get_meta_data_from_name_hPSC_TE <- function(col_name) {
     cell_type = meta_data[9],
     well_position = meta_data[10]
   )
+
+  annotated_meta_data
 }
 
 #' Extracts the column data from a Spectronaut result table

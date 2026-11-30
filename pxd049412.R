@@ -29,6 +29,7 @@ colnames(d1)
 # [{id}] {RAW}.EG.MeanApexRT
 # [{id}] {RAW}.EG.ApexRT
 
+# jarl-ignore-start unused_object: example
 d1_quant_data <- get_quant_data_table(
   d1,
   pattern = "\\.Quantity",
@@ -48,3 +49,4 @@ d1_row_data <- get_row_data_table(
   ),
   rownames_col = "EG.PrecursorId"
 )
+# jarl-ignore-end unused_object
