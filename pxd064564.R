@@ -8,6 +8,8 @@ library(patchwork)
 library(scater)
 library(ggsci)
 
+set.seed(0)
+
 source("lib/util.R")
 
 # ---------- TE + hPSC ----------
