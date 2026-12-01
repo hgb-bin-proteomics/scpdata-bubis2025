@@ -1,9 +1,9 @@
 # scpdata-bubis2025
 
-Reanalysis of **"Challenging the Astral mass analyzer to quantify up to 5,300 proteins**
+Partial reanalysis of data from **"Challenging the Astral mass analyzer to quantify up to 5,300 proteins**
 **per single cell at unseen accuracy to uncover cellular heterogeneity"** by Bubis _et al._ \[[link](https://doi.org/10.1038/s41592-024-02559-1)\]
 in R using the [SCP](https://github.com/UCLouvain-CBIO/scp/) package and [scplainer](https://uclouvain-cbio.github.io/scp/articles/scp_data_modelling.html).
-Data from 33 hPS and TE cells converted to reusable
+Data from 33 hPS and TE cells was also converted to reusable
 [QFeatures](https://uclouvain-cbio.github.io/scp/articles/QFeatures_nutshell.html).
 
 ## Data
