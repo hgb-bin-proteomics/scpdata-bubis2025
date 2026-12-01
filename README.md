@@ -3,7 +3,7 @@
 Reanalysis of **"Challenging the Astral mass analyzer to quantify up to 5,300 proteins**
 **per single cell at unseen accuracy to uncover cellular heterogeneity"** by Bubis _et al._ \[[link](https://doi.org/10.1038/s41592-024-02559-1)\]
 in R using the [SCP](https://github.com/UCLouvain-CBIO/scp/) package and [scplainer](https://uclouvain-cbio.github.io/scp/articles/scp_data_modelling.html).
-Data from hPS and TE cells converted to reusable
+Data from 33 hPS and TE cells converted to reusable
 [QFeatures](https://uclouvain-cbio.github.io/scp/articles/QFeatures_nutshell.html).
 
 ## Data
@@ -42,10 +42,61 @@ QFeatures objects are saved as `rds` files in `qfeatures/`.
 ## Reanalysis
 
 <details><summary>Expand to show all figures!</summary>
+<br>
 
-Original figure from publication:
+### Protein-level, MBR
+
+**Original figure from publication:**
 
 ![](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41592-024-02559-1/MediaObjects/41592_2024_2559_Fig5_HTML.png)
+
+**Reproduced PCA using SCP:**
+
+![](figures/MBR/mbr1.svg)
+
+**Reproduced UMAP using SCP:**
+
+![](figures/MBR/mbr2.svg)
+
+**APCA using scplainer:**
+
+![](figures/MBR/mbr8.svg)
+
+**t-SNE using scplainer APCA:**
+
+![](figures/MBR/mbr9.svg)
+
+**Differential Abundance using scplainer:**
+
+![](figures/MBR/mbr7.png)
+
+### Protein-level, no MBR
+
+**APCA using scplainer:**
+
+![](figures/noMBR/proteins/proteins6.svg)
+
+**t-SNE using scplainer APCA:**
+
+![](figures/noMBR/proteins/proteins7.svg)
+
+**Differential Abundance using scplainer:**
+
+![](figures/noMBR/proteins/proteins5.png)
+
+### Peptide-level, no MBR
+
+**APCA using scplainer:**
+
+![](figures/noMBR/peptides/peptides6.svg)
+
+**t-SNE using scplainer APCA:**
+
+![](figures/noMBR/peptides/peptides7.svg)
+
+**Differential Abundance using scplainer:**
+
+![](figures/noMBR/peptides/peptides5.png)
 
 </details>
 
