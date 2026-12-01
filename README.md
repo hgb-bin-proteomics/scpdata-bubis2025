@@ -46,55 +46,55 @@ QFeatures objects are saved as `rds` files in `qfeatures/`.
 
 ### Protein-level, MBR
 
-**Original figure from publication:**
+**[Original figure from publication](https://www.nature.com/articles/s41592-024-02559-1/figures/5):**
 
 ![](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41592-024-02559-1/MediaObjects/41592_2024_2559_Fig5_HTML.png)
 
-**Reproduced PCA using SCP:**
+**[Reproduced PCA using SCP](https://github.com/hgb-bin-proteomics/scpdata-bubis2025/blob/0a2aae5a8f6c257fe45e6f359bd772e854de5d5d/pxd064564.R#L595-L619):**
 
 ![](figures/MBR/mbr1.svg)
 
-**Reproduced UMAP using SCP:**
+**[Reproduced UMAP using SCP](https://github.com/hgb-bin-proteomics/scpdata-bubis2025/blob/0a2aae5a8f6c257fe45e6f359bd772e854de5d5d/pxd064564.R#L621-L646):**
 
 ![](figures/MBR/mbr2.svg)
 
-**APCA using scplainer:**
+**[APCA using scplainer](https://github.com/hgb-bin-proteomics/scpdata-bubis2025/blob/0a2aae5a8f6c257fe45e6f359bd772e854de5d5d/pxd064564.R#L720-L760):**
 
 ![](figures/MBR/mbr8.svg)
 
-**t-SNE using scplainer APCA:**
+**[t-SNE using scplainer APCA](https://github.com/hgb-bin-proteomics/scpdata-bubis2025/blob/0a2aae5a8f6c257fe45e6f359bd772e854de5d5d/pxd064564.R#L762-L775):**
 
 ![](figures/MBR/mbr9.svg)
 
-**Differential Abundance using scplainer:**
+**[Differential Abundance using scplainer](https://github.com/hgb-bin-proteomics/scpdata-bubis2025/blob/0a2aae5a8f6c257fe45e6f359bd772e854de5d5d/pxd064564.R#L688-L718):**
 
 ![](figures/MBR/mbr7.png)
 
 ### Protein-level, no MBR
 
-**APCA using scplainer:**
+**[APCA using scplainer](https://github.com/hgb-bin-proteomics/scpdata-bubis2025/blob/0a2aae5a8f6c257fe45e6f359bd772e854de5d5d/pxd064564.R#L384-L424):**
 
 ![](figures/noMBR/proteins/proteins6.svg)
 
-**t-SNE using scplainer APCA:**
+**[t-SNE using scplainer APCA](https://github.com/hgb-bin-proteomics/scpdata-bubis2025/blob/0a2aae5a8f6c257fe45e6f359bd772e854de5d5d/pxd064564.R#L426-L439):**
 
 ![](figures/noMBR/proteins/proteins7.svg)
 
-**Differential Abundance using scplainer:**
+**[Differential Abundance using scplainer](https://github.com/hgb-bin-proteomics/scpdata-bubis2025/blob/0a2aae5a8f6c257fe45e6f359bd772e854de5d5d/pxd064564.R#L352-L382):**
 
 ![](figures/noMBR/proteins/proteins5.png)
 
 ### Peptide-level, no MBR
 
-**APCA using scplainer:**
+**[APCA using scplainer](https://github.com/hgb-bin-proteomics/scpdata-bubis2025/blob/0a2aae5a8f6c257fe45e6f359bd772e854de5d5d/pxd064564.R#L255-L295):**
 
 ![](figures/noMBR/peptides/peptides6.svg)
 
-**t-SNE using scplainer APCA:**
+**[t-SNE using scplainer APCA](https://github.com/hgb-bin-proteomics/scpdata-bubis2025/blob/0a2aae5a8f6c257fe45e6f359bd772e854de5d5d/pxd064564.R#L297-L310):**
 
 ![](figures/noMBR/peptides/peptides7.svg)
 
-**Differential Abundance using scplainer:**
+**[Differential Abundance using scplainer](https://github.com/hgb-bin-proteomics/scpdata-bubis2025/blob/0a2aae5a8f6c257fe45e6f359bd772e854de5d5d/pxd064564.R#L230-L253):**
 
 ![](figures/noMBR/peptides/peptides5.png)
 
