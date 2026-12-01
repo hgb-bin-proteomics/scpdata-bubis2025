@@ -172,10 +172,13 @@ hist(sce$median_intensity, breaks = 10)
 f <- ~ 1 + median_intensity + cell_type
 sce <- scpModelWorkflow(sce, formula = f)
 scpModelFilterThreshold(sce) <- 3
-scpModelFilterPlot(sce)
+scpModelFilterPlot(sce) +
+  theme_minimal(base_size = 15)
 
 (vaRes <- scpVarianceAnalysis(sce))
-scpVariancePlot(vaRes)
+scpVariancePlot(vaRes) +
+  ggtitle("Total Explained Variance") +
+  theme_minimal(base_size = 15)
 
 scpVariancePlot(
   vaRes,
@@ -185,15 +188,20 @@ scpVariancePlot(
   decreasing = TRUE,
   combined = FALSE
 ) +
-  scpVariancePlot(
-    vaRes,
-    top = 10,
-    by = "percentExplainedVar",
-    effect = "median_intensity",
-    decreasing = TRUE,
-    combined = FALSE
-  ) +
-  plot_layout(ncol = 1, guides = "collect")
+  ggtitle("Top 10 Peptides by Explained Variance") +
+  theme_minimal(base_size = 15) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
+scpVariancePlot(
+  vaRes,
+  top = 10,
+  by = "percentExplainedVar",
+  effect = "median_intensity",
+  decreasing = TRUE,
+  combined = FALSE
+) +
+  ggtitle("Top 10 Peptides by Explained Variance") +
+  theme_minimal(base_size = 15) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
 
 (daRes <- scpDifferentialAnalysis(
   sce,
@@ -215,7 +223,10 @@ scpVolcanoPlot(
   daRes,
   top = 10,
   pointParams = list(aes(colour = np_ratio), size = 1.5, shape = 2)
-)
+)[[1]] +
+  ggtitle("Differential Abundance: TE vs. hPSC") +
+  scale_color_tw3(name = "NP Ratio", palette = "blue", alpha = 0.8) +
+  theme_minimal(base_size = 15)
 
 (caRes <- scpComponentAnalysis(
   sce,
@@ -230,17 +241,48 @@ caResCells <- scpAnnotateResults(
   by = "cell",
   by2 = "quantCols"
 )
-scpComponentPlot(
+
+p <- scpComponentPlot(
   caResCells,
   pointParams = list(aes(colour = cell_type))
-) |>
+)
+p[[1]] <- p[[1]] +
+  ggtitle("APCA on Unmodelled Data") +
+  scale_color_discrete(
+    name = "Cell Type",
+    palette = ggsci::pal_npg(alpha = 0.8)
+  ) +
+  theme_minimal(base_size = 15)
+p[[2]] <- p[[2]] +
+  ggtitle("APCA on Residuals") +
+  scale_color_discrete(
+    name = "Cell Type",
+    palette = ggsci::pal_npg(alpha = 0.8)
+  ) +
+  theme_minimal(base_size = 15)
+p[[3]] <- p[[3]] +
+  ggtitle("APCA on Cell Type") +
+  scale_color_discrete(
+    name = "Cell Type",
+    palette = ggsci::pal_npg(alpha = 0.8)
+  ) +
+  theme_minimal(base_size = 15)
+p |>
   wrap_plots(ncol = 1, guides = "collect")
 
 sce <- addReducedDims(sce, caResCells)
-sce <- runTSNE(sce, dimred = "APCA_cell_type")
-plotTSNE(sce, colour_by = "cell_type", point_alpha = 1.0, point_size = 3) +
+sce <- scater::runTSNE(sce, dimred = "APCA_cell_type")
+scater::plotTSNE(
+  sce,
+  colour_by = "cell_type",
+  point_alpha = 0.8,
+  point_size = 3
+) +
   ggtitle("t-SNE on 20 APCA components: TE vs. hPSC") +
-  scale_color_discrete(name = "Cell Type", palette = ggsci::pal_npg()) +
+  scale_color_discrete(
+    name = "Cell Type",
+    palette = ggsci::pal_npg(alpha = 0.8)
+  ) +
   theme_minimal(base_size = 15)
 
 # scplainer proteins
