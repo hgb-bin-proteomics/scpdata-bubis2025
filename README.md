@@ -42,7 +42,6 @@ QFeatures objects are saved as `rds` files in `qfeatures/`.
 ## Reanalysis
 
 <details><summary>Expand to show all figures!</summary>
-<br>
 
 ### Protein-level, MBR
 
