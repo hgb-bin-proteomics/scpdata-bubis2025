@@ -110,8 +110,11 @@ validObject(bubis2025_peptides)
 readr::write_rds(
   bubis2025_peptides,
   "qfeatures/bubis2025_peptides.rds",
-  compress = "xz"
+  compress = "xz",
+  compression = 9L
 )
+tmp <- readr::read_rds("qfeatures/bubis2025_peptides.rds")
+identical(bubis2025_peptides, tmp)
 
 # proteins
 
@@ -178,8 +181,11 @@ validObject(bubis2025_proteins)
 readr::write_rds(
   bubis2025_proteins,
   "qfeatures/bubis2025_proteins.rds",
-  compress = "xz"
+  compress = "xz",
+  compression = 9L
 )
+tmp <- readr::read_rds("qfeatures/bubis2025_proteins.rds")
+identical(bubis2025_proteins, tmp)
 
 # scplainer peptides
 
@@ -580,8 +586,11 @@ validObject(bubis2025_fig5_data)
 readr::write_rds(
   bubis2025_fig5_data,
   "qfeatures/bubis2025_fig5_data.rds",
-  compress = "xz"
+  compress = "xz",
+  compression = 9L
 )
+tmp <- readr::read_rds("qfeatures/bubis2025_fig5_data.rds")
+identical(bubis2025_fig5_data, tmp)
 
 # PCA
 
