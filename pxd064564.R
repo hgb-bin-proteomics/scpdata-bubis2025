@@ -576,7 +576,10 @@ scater::plotReducedDim(
   point_alpha = 1
 ) +
   ggtitle("PCA: TE vs. hPSC") +
-  scale_color_discrete(name = "Cell Type", palette = ggsci::pal_npg()) +
+  scale_color_discrete(
+    name = "Cell Type",
+    palette = ggsci::pal_npg(alpha = 0.8)
+  ) +
   theme_minimal(base_size = 15)
 
 # UMAP
@@ -600,7 +603,10 @@ scater::plotReducedDim(
   point_alpha = 1
 ) +
   ggtitle("UMAP: TE vs. hPSC") +
-  scale_color_discrete(name = "Cell Type", palette = ggsci::pal_npg()) +
+  scale_color_discrete(
+    name = "Cell Type",
+    palette = ggsci::pal_npg(alpha = 0.8)
+  ) +
   theme_minimal(base_size = 15)
 
 # comparison to scplainer
