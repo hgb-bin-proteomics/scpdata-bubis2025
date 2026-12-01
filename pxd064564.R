@@ -103,6 +103,15 @@ assay(bubis2025_peptides, 1)
 dim(assay(bubis2025_peptides, 1))
 colData(bubis2025_peptides)
 rowData(bubis2025_peptides)[["peptides"]]
+validObject(bubis2025_peptides)
+
+# save peptides
+
+readr::write_rds(
+  bubis2025_peptides,
+  "qfeatures/bubis2025_peptides.rds",
+  compress = "xz"
+)
 
 # proteins
 
@@ -162,6 +171,15 @@ assay(bubis2025_proteins, 1)
 dim(assay(bubis2025_proteins, 1))
 colData(bubis2025_proteins)
 rowData(bubis2025_proteins)[["proteins"]]
+validObject(bubis2025_proteins)
+
+# save proteins
+
+readr::write_rds(
+  bubis2025_proteins,
+  "qfeatures/bubis2025_proteins.rds",
+  compress = "xz"
+)
 
 # scplainer peptides
 
@@ -555,6 +573,15 @@ assay(bubis2025_fig5_data, 1)
 dim(assay(bubis2025_fig5_data, 1))
 colData(bubis2025_fig5_data)
 rowData(bubis2025_fig5_data)[["proteins"]]
+validObject(bubis2025_fig5_data)
+
+# save proteins
+
+readr::write_rds(
+  bubis2025_fig5_data,
+  "qfeatures/bubis2025_fig5_data.rds",
+  compress = "xz"
+)
 
 # PCA
 
