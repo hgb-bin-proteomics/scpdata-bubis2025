@@ -212,7 +212,7 @@ scpVariancePlot(
   decreasing = TRUE,
   combined = FALSE
 ) +
-  ggtitle("Top 10 Peptides by Explained Variance") +
+  ggtitle("Top 10 Peptides by Explained Variance (Cell Type)") +
   theme_minimal(base_size = 15) +
   theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
 scpVariancePlot(
@@ -223,7 +223,7 @@ scpVariancePlot(
   decreasing = TRUE,
   combined = FALSE
 ) +
-  ggtitle("Top 10 Peptides by Explained Variance") +
+  ggtitle("Top 10 Peptides by Explained Variance (Median Intensity)") +
   theme_minimal(base_size = 15) +
   theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
 
@@ -334,7 +334,7 @@ scpVariancePlot(
   decreasing = TRUE,
   combined = FALSE
 ) +
-  ggtitle("Top 10 Proteins by Explained Variance") +
+  ggtitle("Top 10 Proteins by Explained Variance (Cell Type)") +
   theme_minimal(base_size = 15) +
   theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
 scpVariancePlot(
@@ -345,7 +345,7 @@ scpVariancePlot(
   decreasing = TRUE,
   combined = FALSE
 ) +
-  ggtitle("Top 10 Proteins by Explained Variance") +
+  ggtitle("Top 10 Proteins by Explained Variance (Median Intensity)") +
   theme_minimal(base_size = 15) +
   theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
 
