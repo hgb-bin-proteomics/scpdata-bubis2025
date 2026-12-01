@@ -416,6 +416,13 @@ fig5_row_data <- get_row_data_table(
 )
 # jarl-ignore-end unused_object
 
+## confirm same cells as noMBR
+length(intersect(
+  fig5_col_data$raw_file_name,
+  proteins_col_data$raw_file_name
+)) ==
+  33
+
 ## QFeatures
 bubis2025_fig5_data <- scp::readSCP(
   assayData = fig5_data,
