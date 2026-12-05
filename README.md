@@ -102,7 +102,7 @@ QFeatures objects are saved as `rds` files in `qfeatures/`.
 ## Citing
 
 If you are using data from Bubis _et al._ please cite the following publication:
-- [Challenging the Astral mass analyzer to quantify up to 5,300 proteins per single cell at unseen accuracy to uncover cellular heterogeneity](https://doi.org/10.1038/s41592-024-02559-1)
+- [Challenging the Astral mass analyzer to quantify up to 5,300 proteins per single cell at unseen accuracy to uncover cellular heterogeneity](https://doi.org/10.1038/s41592-024-02559-1):
   ```
   Challenging the Astral mass analyzer to quantify up to 5,300 proteins per single cell at unseen accuracy to uncover cellular heterogeneity
   Julia A. Bubis, Tabiwang N. Arrey, Eugen Damoc, Bernard Delanghe, Jana Slovakova, Theresa M. Sommer, Harunobu Kagawa, Peter Pichler, Nicolas Rivron, Karl Mechtler, and Manuel Matzinger
